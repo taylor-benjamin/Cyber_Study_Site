@@ -141,6 +141,7 @@
 <script src="questions/ch4.js"></script>
 <script src="questions/ch5.js"></script>
 <script src="questions/ch8.js"></script>
+<script src="questions/review.js"></script>
 <script>
   const STORE = "cyberPractice.v2";
   const LETTERS = ["A", "B", "C", "D"];
@@ -156,6 +157,7 @@
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(stats)); } catch {}
   }
+  const chLabel = ch => ch.label || "Chapter " + ch.number;
   const isMastered = q => (stats[q.id]?.s || 0) >= 2;
 
   function topicStats(ch) {
@@ -229,7 +231,7 @@
       const li = document.createElement("li");
       const b = document.createElement("button");
       b.innerHTML = `<span><span class="ch-num"></span><span class="ch-title"></span></span><span class="ch-stat"></span>`;
-      b.querySelector(".ch-num").textContent = "Chapter " + ch.number;
+      b.querySelector(".ch-num").textContent = chLabel(ch);
       b.querySelector(".ch-title").textContent = ch.title;
       b.querySelector(".ch-stat").textContent = mastered ? `${mastered}/${total} mastered` : `${total} questions`;
       b.onclick = () => { current = ch; show("chapter"); };
@@ -241,7 +243,7 @@
   function renderChapter() {
     const ch = current;
     const { seen, mastered, total } = chapterSummary(ch);
-    $("chNum").textContent = "Chapter " + ch.number;
+    $("chNum").textContent = chLabel(ch);
     $("chTitle").textContent = ch.title;
     $("chSummary").textContent = seen
       ? `${total} questions · ${seen} seen · ${mastered} mastered`
@@ -365,7 +367,7 @@
     const done = session.answered ? session.i + 1 : session.i;
     const total = Math.min(done, list.length);
     show("results");
-    $("rChapter").textContent = `Chapter ${ch.number} · ${ch.title}`;
+    $("rChapter").textContent = `${chLabel(ch)} · ${ch.title}`;
     $("rScore").textContent = total ? Math.round(right / total * 100) + "%" : "–";
     $("rDetail").textContent = `${right} of ${total} correct` + (missed.length ? ". Missed questions will come up more often." : ".");
 
@@ -399,7 +401,7 @@
   $("againBtn").onclick = () => show("chapter");
   $("endBtn").onclick = () => { if (session) finish(); };
   $("resetBtn").onclick = () => {
-    if (!confirm(`Clear all progress for Chapter ${current.number}?`)) return;
+    if (!confirm(`Clear all progress for ${chLabel(current)}?`)) return;
     for (const q of current.questions) delete stats[q.id];
     save();
     renderChapter();
