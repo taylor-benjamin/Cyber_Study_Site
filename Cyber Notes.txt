@@ -1227,11 +1227,17 @@ Admissibility
 The standard evidence must meet to be used in court: relevant (bears on a fact), reliable/authentic (proven by hashing and chain of custody), and legally obtained (collected without violating rights or procedure).
 Review questions
 1. An analyst receives a powered-off server's disk image. What must be done before any analysis, and why?
+   Answer: Recompute the image's hash (SHA-256) and confirm it matches the value recorded at acquisition, log it in the chain of custody, and work only on a verified copy mounted read-only. A match proves the image is a true, unaltered copy; a mismatch stops the investigation, because an unverifiable image is worthless as evidence.
 2. A live, running server is suspected of compromise. According to the order of volatility, what should be collected first?
+   Answer: The most volatile data first (RFC 3227): CPU registers/cache, then memory (RAM) along with network connections, routing/ARP tables and running processes, then temporary files, and only then the disk. RAM is lost the moment power is cut, so pulling the plug first destroys it.
 3. The Windows Security log on a breached host is empty, but a single event remains: ID 1102. What does this tell the investigator?
+   Answer: Event ID 1102 means the Security audit log was cleared, and it records when and by which account. That is anti-forensics (T1070.001), and the act itself is evidence (Locard). Recover the missing history from copies already forwarded to the SIEM.
 4. A file's modified timestamp predates the server's own deployment, yet the file is malware. What likely happened, and how is it caught?
+   Answer: The attacker timestomped the file (T1070.006) so it blends in with old system files. Catch it by comparing NTFS $STANDARD_INFORMATION times (easy to change) with $FILE_NAME times (hard to change), and by checking the date against independent sources such as event logs, the MFT, and the fact that the server didn't exist yet.
 5. An incident may lead to litigation. What must the organization do regarding its routine log-deletion policy, and what is the risk of inaction?
+   Answer: Once litigation is reasonably anticipated, issue a legal (litigation) hold that suspends routine deletion and log rotation for anything relevant. If logs keep auto-deleting, that is spoliation: sanctions, adverse-inference rulings, and evidence lost for the organization's own defense.
 6. A suspect "deleted" incriminating files before the disk was imaged, yet the analyst recovers them. Explain why this is possible, and how an organization could have made the data genuinely unrecoverable.
+   Answer: Deleting only removes the pointer and marks the space free; the bytes stay on disk (unallocated and slack space) until overwritten, so a bit-for-bit image plus file carving recovers them. To make data truly unrecoverable, use proper sanitization (NIST SP 800-88): cryptographic erase of an encrypted drive (destroy the key), overwriting/purge, or physical destruction.
 Further reading
 NIST SP 800-86, Guide to Integrating Forensic Techniques into Incident Response · NIST SP 800-61, Computer Security Incident Handling Guide · NIST SP 800-101, Guidelines on Mobile Device Forensics · ISO/IEC 27037, Identification, Collection, Acquisition and Preservation of Digital Evidence · ISO/IEC 27042 & 27043, Analysis/Interpretation and Incident Investigation · RFC 3227, Guidelines for Evidence Collection and Archiving · MITRE ATT&CK (T1003, T1027, T1070.001, T1070.006) · Locard's exchange principle.
 
@@ -1491,11 +1497,17 @@ SEC materiality disclosure
 The U.S. Securities and Exchange Commission (SEC) requirement that public companies disclose a material cybersecurity incident on Form 8-K Item 1.05 within four business days of the materiality determination, removing the option of a silent settlement.
 Review questions
 1. An intruder ran undetected for three weeks. Which IR-lifecycle phase failed, and why is the entry vector not the whole answer?
+   Answer: Detection & Analysis failed, because a preparation gap meant the database server never shipped logs to the SIEM, so three weeks of activity raised no alert. The entry vector (the upload flaw and webshell) explains how they got in, not why nobody saw it. Fixing only the entry leaves the blind spot, the real root cause, still open.
 2. Order containment, eradication, and recovery, and explain why the order matters.
+   Answer: Contain, then eradicate, then recover. Containment stops the harm (isolate, block the C2 IP) while preserving evidence. Eradication removes every foothold once scope is understood. Recovery restores clean, monitored service. Out of order, you destroy evidence, miss footholds, and restore systems the attacker can re-enter.
 3. Map the ShopQuest attack to MITRE ATT&CK in sequence.
+   Answer: T1190 Exploit Public-Facing Application (vulnerable upload feature) -> T1505.003 Web Shell (cmd.php foothold) -> T1078 Valid Accounts (pivot to the database service account) -> T1041 Exfiltration Over C2 Channel (nightly ~4.2 GB to the C2 host on port 8443).
 4. The host ran a webshell for weeks. Why rebuild from trusted media rather than clean it in place?
+   Answer: After weeks of access you can't prove what else the attacker changed (backdoors, persistence, altered binaries, stolen credentials), so the host can't be trusted. NIST SP 800-83 says rebuild from known-good media, rotate every exposed credential, and patch the entry flaw before reconnecting. Cleaning in place risks leaving a foothold behind.
 5. Payment-card and personal data were exfiltrated. What obligations follow, and who leads them?
+   Answer: Breach-notification duties, often with deadlines in days: affected customers, regulators under data-protection law, the payment-card brands (PCI contractual requirements), and the SEC (8-K within four business days of deciding the incident is material) if public. Legal counsel leads notification; responders supply the facts.
 6. A ransomware crew has encrypted ShopQuest's production systems and claims to have stolen a copy of the data first. Leadership asks whether to pay. What do you weigh, and who decides?
+   Answer: Weigh whether clean offline backups exist and how fast you can restore, business impact of downtime, whether data was really stolen (double extortion: paying doesn't guarantee deletion or a working key), OFAC sanctions risk (paying a sanctioned group can be illegal), disclosure duties regardless of payment, and that paying funds the next attack. Leadership decides with legal counsel; the technical team supplies facts. The usual exam answer: restore from backups, don't pay.
 Further reading
 NIST SP 800-61, Computer Security Incident Handling Guide · NIST SP 800-184, Guide for Cybersecurity Event Recovery · NIST SP 800-83, Malware Incident Prevention and Handling · NIST CSF 2.0 (Govern, Identify, Protect, Detect, Respond, Recover) · SANS PICERL incident-handling model · NIST SP 800-53, IR-4 (Incident Handling) & IR-8 (Incident Response Plan) · MITRE ATT&CK (T1190, T1505.003, T1078, T1041).
 
